@@ -34,3 +34,14 @@ def test_skill_has_frontmatter(skill_dir):
     fm, _ = parse_frontmatter(skill_dir / "SKILL.md")
     assert fm is not None, f"{skill_dir.name}/SKILL.md has no frontmatter"
     assert "description" in fm, f"{skill_dir.name}/SKILL.md frontmatter missing 'description'"
+
+
+def test_interlearn_shim_redirects_to_aleph_memory_and_scrubs_paths():
+    """interlearn redirects to intermem:aleph-memory with zero hardcoded machine paths."""
+    import re
+
+    text = (SKILLS_DIR / "interlearn" / "SKILL.md").read_text(encoding="utf-8")
+    assert len(text.encode("utf-8")) <= 2048
+    assert "intermem:aleph-memory" in text
+    assert "deprecated" in text.lower()
+    assert not re.search(r"/(?:home|Users|root)/[A-Za-z0-9._-]+/", text)
